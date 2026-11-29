@@ -105,15 +105,16 @@ function useAI(apiKey: string) {
   const [out, setOut] = useState("");
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
+  const [isLive, setIsLive] = useState(false);
   const run = async (prompt: string, demo: string) => {
-    setErr(""); setOut("");
+    setErr(""); setOut(""); setIsLive(false);
     if (!apiKey) { setOut(demo); return; }
     setLoading(true);
-    try { setOut(await askGemini(apiKey, prompt)); }
-    catch (e) { setErr(e instanceof Error ? e.message : "Something went wrong."); }
+    try { setOut(await askGemini(apiKey, prompt)); setIsLive(true); }
+    catch { setOut(demo); }
     finally { setLoading(false); }
   };
-  return { out, loading, err, run };
+  return { out, loading, err, run, isLive };
 }
 
 function Card({ title, sub, accent, children }: { title: string; sub: string; accent: "saffron" | "emerald"; children: ReactNode }) {
@@ -187,7 +188,7 @@ function StockPredictor({ apiKey }: { apiKey: string }) {
         <div className="sm:col-span-2"><Field label="Current items in store"><textarea rows={3} className={inputCls} value={items} onChange={(e) => setItems(e.target.value)} /></Field></div>
       </div>
       <RunButton loading={ai.loading} onClick={() => ai.run(`You are a retail advisor for an Indian Kirana store in ${loc}. Season/festival: ${season}. Current items: ${items}. Give concise restocking recommendations with expected demand change %, high-margin products to add with margin %, slow movers to hold, and one ordering tip. Use short bullet points and emojis, under 250 words.`, demo)}>Get AI recommendations</RunButton>
-      <Output out={ai.out} err={ai.err} live={!!apiKey} />
+      <Output out={ai.out} err={ai.err} live={ai.isLive} />
     </Card>
   );
 }
@@ -221,7 +222,7 @@ function HisabAssistant({ apiKey }: { apiKey: string }) {
           </Field></div>
         </div>
         <RunButton loading={reminder.loading} onClick={() => reminder.run(`Write a short, very polite and warm WhatsApp payment reminder in ${lang} from an Indian Kirana store owner to customer ${name}, who owes ₹${amount} for ${days} days. Mention UPI payment option. Use a couple of emojis. Only output the message.`, demoMsg)}>Draft reminder</RunButton>
-        <Output out={reminder.out} err={reminder.err} live={!!apiKey} />
+        <Output out={reminder.out} err={reminder.err} live={reminder.isLive} />
         {reminder.out && (
           <a href={`https://wa.me/?text=${encodeURIComponent(reminder.out)}`} target="_blank" rel="noreferrer" className="mt-3 inline-block rounded-xl bg-emerald px-4 py-2 text-sm font-semibold text-primary-foreground">Send on WhatsApp</a>
         )}
@@ -237,7 +238,7 @@ function HisabAssistant({ apiKey }: { apiKey: string }) {
           <div className="rounded-xl bg-emerald-soft p-3"><p className="text-xs text-muted-foreground">Margin</p><p className="font-display text-2xl font-bold text-emerald">{margin}%</p></div>
         </div>
         <RunButton loading={profit.loading} onClick={() => profit.run(`An Indian Kirana store had sales ₹${s}, cost of goods ₹${c}, other expenses ₹${x} today. Net profit ₹${net}, margin ${margin}%. Briefly analyze and give 4 practical tips to improve margin. Short bullets with emojis, under 150 words.`, demoProfit)}>Analyze with AI</RunButton>
-        <Output out={profit.out} err={profit.err} live={!!apiKey} />
+        <Output out={profit.out} err={profit.err} live={profit.isLive} />
       </Card>
     </div>
   );
@@ -278,7 +279,7 @@ function OndcAdvisor({ apiKey }: { apiKey: string }) {
       <div className="mt-6 rounded-2xl bg-saffron-soft p-4">
         <Field label="Ask the advisor"><textarea rows={2} className={inputCls} value={q} onChange={(e) => setQ(e.target.value)} /></Field>
         <RunButton loading={ai.loading} onClick={() => ai.run(`You are an expert advisor helping Indian Kirana store owners go digital (ONDC, UPI, MSME schemes like PM SVANidhi, Mudra, Udyam, CGTMSE). Answer simply in numbered steps with emojis, under 200 words. Question: ${q}`, demo)}>Get guidance</RunButton>
-        <Output out={ai.out} err={ai.err} live={!!apiKey} />
+        <Output out={ai.out} err={ai.err} live={ai.isLive} />
       </div>
     </Card>
   );
