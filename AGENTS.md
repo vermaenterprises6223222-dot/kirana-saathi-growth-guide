@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Kirana-Mitra AI
+- Gemini is called from the browser with the user's own key stored in localStorage (src/lib/gemini.ts), per the user's explicit request; without a key, each tool returns built-in demo text instantly.
